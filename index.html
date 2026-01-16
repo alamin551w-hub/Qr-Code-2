@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QR Nexus - Mobile Unique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        
+        :root {
+            --bg: #e0e5ec;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --accent: #6d5dfc;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: #444;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Better for scrolling on mobile */
+            padding: 16px;
+        }
+
+        /* Neumorphic Container */
+        .neu-card {
+            background: var(--bg);
+            border-radius: 32px;
+            box-shadow: 15px 15px 30px var(--shadow-dark),
+                       -15px -15px 30px var(--shadow-light);
+            padding: 24px;
+            width: 100%;
+            max-width: 500px; /* Optimized for mobile width */
+            margin: 20px auto;
+        }
+
+        /* Neumorphic Inset Input */
+        .neu-inset {
+            background: var(--bg);
+            border-radius: 18px;
+            box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                        inset -4px -4px 8px var(--shadow-light);
+            border: none;
+            outline: none;
+            padding: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+            font-size: 16px; /* Prevents iOS auto-zoom */
+        }
+
+        .neu-inset:focus {
+            box-shadow: inset 6px 6px 10px var(--shadow-dark),
+                        inset -6px -6px 10px var(--shadow-light);
+            color: var(--accent);
+        }
+
+        /* Neumorphic Button */
+        .neu-btn {
+            background: var(--bg);
+            border-radius: 16px;
+            box-shadow: 5px 5px 10px var(--shadow-dark),
+                       -5px -5px 10px var(--shadow-light);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            touch-action: manipulation;
+        }
+
+        .neu-btn:active {
+            box-shadow: inset 3px 3px 6px var(--shadow-dark),
+                        inset -3px -3px 6px var(--shadow-light);
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 4px 4px 10px rgba(109, 93, 252, 0.4);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            width: 100%;
+            height: 40px; /* Larger touch area */
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            background: var(--bg);
+            box-shadow: inset 2px 2px 4px var(--shadow-dark),
+                        inset -2px -2px 4px var(--shadow-light);
+            border-radius: 10px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            margin-top: -9px;
+            box-shadow: 2px 2px 5px var(--shadow-dark);
+        }
+
+        /* QR Container Glow */
+        #qrcode-wrapper {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: inset 8px 8px 16px var(--shadow-dark),
+                        inset -8px -8px 16px var(--shadow-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 24px 0;
+            min-height: 200px;
+        }
+
+        #qrcode canvas, #qrcode img {
+            border-radius: 12px;
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        .label-text {
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Color Input Styling */
+        .color-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; box-shadow: 2px 2px 4px var(--shadow-dark); }
+    </style>
+</head>
+<body>
+
+    <div class="neu-card">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold tracking-tighter text-gray-800">QR<span class="text-[#6d5dfc]">NEXUS</span></h1>
+            <div class="flex justify-center mt-1">
+                <span class="px-3 py-0.5 rounded-full bg-white/50 text-[10px] font-bold text-[#6d5dfc] shadow-sm">MOBILE CORE v2.1</span>
+            </div>
+        </header>
+
+        <!-- Input Section -->
+        <div class="space-y-6">
+            <div>
+                <span class="label-text">Content Source</span>
+                <textarea id="text" rows="2" class="neu-inset" placeholder="Enter URL or Text..."></textarea>
+            </div>
+
+            <!-- Visualizer (Moved up for mobile focus) -->
+            <div id="qrcode-wrapper">
+                <div id="qrcode"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <span class="label-text">Core</span>
+                    <div class="neu-inset color-pill">
+                        <input type="color" id="colorDark" value="#6d5dfc">
+                        <span class="text-[10px] font-bold">HEX</span>
+                    </div>
+                </div>
+                <div>
+                    <span class="label-text">Canvas</span>
+                    <div class="neu-inset color-pill">
+                        <input type="color" id="colorLight" value="#e0e5ec">
+                        <span class="text-[10px] font-bold">BG</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between mb-1">
+                    <span class="label-text">Scale</span>
+                    <span class="text-xs font-bold text-[#6d5dfc]" id="sizeLabel">256px</span>
+                </div>
+                <input type="range" id="size" min="128" max="400" step="16" value="256">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-4 space-y-4">
+                <button id="downloadBtn" class="neu-btn btn-primary w-full py-4 text-lg">
+                    Export to Gallery
+                </button>
+                
+                <div class="flex gap-4">
+                    <button id="copyBtn" class="neu-btn flex-1 py-4 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        Copy
+                    </button>
+                    <button id="shareBtn" class="neu-btn flex-1 py-4 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                        Share
+                    </button>
+                </div>
+                
+                <button id="resetBtn" class="w-full py-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    Clear Workspace
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Toast -->
+    <div id="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/90 text-white px-6 py-2 rounded-full text-xs font-bold opacity-0 transition-all transform translate-y-4 pointer-events-none z-50">
+        ACTION COMPLETE
+    </div>
+
+    <script>
+        const textInput = document.getElementById('text');
+        const colorDark = document.getElementById('colorDark');
+        const colorLight = document.getElementById('colorLight');
+        const sizeInput = document.getElementById('size');
+        const sizeLabel = document.getElementById('sizeLabel');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const qrcodeDiv = document.getElementById('qrcode');
+        const status = document.getElementById('status');
+
+        function notify(msg) {
+            status.textContent = msg;
+            status.classList.remove('opacity-0', 'translate-y-4');
+            status.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                status.classList.add('opacity-0', 'translate-y-4');
+                status.classList.remove('opacity-100', 'translate-y-0');
+            }, 2000);
+        }
+
+        function generateQR() {
+            const val = textInput.value.trim() || "QR NEXUS MOBILE";
+            qrcodeDiv.innerHTML = "";
+            const size = parseInt(sizeInput.value);
+
+            try {
+                new QRCode(qrcodeDiv, {
+                    text: val,
+                    width: size,
+                    height: size,
+                    colorDark: colorDark.value,
+                    colorLight: colorLight.value,
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        sizeInput.addEventListener('input', (e) => {
+            sizeLabel.textContent = e.target.value + 'px';
+            generateQR();
+        });
+
+        [textInput, colorDark, colorLight].forEach(el => {
+            el.addEventListener('input', generateQR);
+        });
+
+        resetBtn.addEventListener('click', () => {
+            textInput.value = "";
+            generateQR();
+            notify("WORKSPACE CLEARED");
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const canvas = qrcodeDiv.querySelector('canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `qr_${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                notify("SAVED TO DEVICE");
+            }
+        });
+
+        copyBtn.addEventListener('click', async () => {
+            const canvas = qrcodeDiv.querySelector('canvas');
+            if (canvas) {
+                try {
+                    canvas.toBlob(async (blob) => {
+                        const data = [new ClipboardItem({ [blob.type]: blob })];
+                        await navigator.clipboard.write(data);
+                        notify("IMAGE COPIED");
+                    });
+                } catch (err) {
+                    notify("BROWSER BLOCKING COPY");
+                }
+            }
+        });
+
+        shareBtn.addEventListener('click', async () => {
+            const canvas = qrcodeDiv.querySelector('canvas');
+            if (navigator.share && canvas) {
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'qrcode.png', { type: 'image/png' });
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'QR Nexus',
+                            text: 'Scan my QR code'
+                        });
+                    } catch (e) {
+                        if (e.name !== 'AbortError') notify("SHARE ERROR");
+                    }
+                });
+            } else {
+                notify("SHARING NOT SUPPORTED");
+            }
+        });
+
+        // Start system
+        window.onload = generateQR;
+    </script>
+</body>
+</html>
